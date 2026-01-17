@@ -2,6 +2,80 @@
 
 import { type FormEvent, useState } from "react";
 
+const VIDEO_PROVIDERS = [
+  {
+    id: "veo",
+    name: "Google Veo",
+    description: "AI-generated video with motion and effects",
+    icon: "🎬",
+  },
+  {
+    id: "higgsfield",
+    name: "HiggsField",
+    description: "AI video generation with cinematic quality",
+    icon: "⚛️",
+  },
+];
+
+const VIDEO_THEMES = [
+  {
+    id: "modern-minimal",
+    name: "Modern Minimal",
+    description:
+      "Clean, sleek visuals with smooth transitions and muted colors",
+    prompt:
+      "Modern minimalist style with clean lines, smooth transitions, muted color palette, professional corporate look, subtle animations",
+  },
+  {
+    id: "vibrant-energetic",
+    name: "Vibrant & Energetic",
+    description: "Bold colors, dynamic movements, high energy feel",
+    prompt:
+      "Vibrant energetic style with bold bright colors, dynamic camera movements, fast-paced transitions, high energy visuals, exciting and engaging",
+  },
+  {
+    id: "tech-futuristic",
+    name: "Tech Futuristic",
+    description: "Sci-fi inspired with neon accents and digital effects",
+    prompt:
+      "Futuristic tech style with neon accents, holographic effects, dark background with glowing elements, sci-fi inspired, digital and high-tech aesthetic",
+  },
+  {
+    id: "warm-friendly",
+    name: "Warm & Friendly",
+    description: "Approachable, soft colors, human-centered feel",
+    prompt:
+      "Warm friendly style with soft pastel colors, gentle transitions, approachable and welcoming feel, human-centered visuals, cozy and inviting",
+  },
+  {
+    id: "cinematic-dramatic",
+    name: "Cinematic Dramatic",
+    description: "Movie-like quality with dramatic lighting and depth",
+    prompt:
+      "Cinematic dramatic style with film-like quality, dramatic lighting, shallow depth of field, epic wide shots, movie trailer aesthetic",
+  },
+  {
+    id: "playful-cartoon",
+    name: "Playful Cartoon",
+    description: "Fun, animated style with bold outlines and bright colors",
+    prompt:
+      "Playful cartoon style with animated feel, bold outlines, bright saturated colors, fun and whimsical, suitable for all ages",
+  },
+  {
+    id: "elegant-luxury",
+    name: "Elegant Luxury",
+    description: "Sophisticated, premium feel with gold accents",
+    prompt:
+      "Elegant luxury style with sophisticated visuals, gold and black color scheme, premium feel, slow graceful movements, high-end aesthetic",
+  },
+  {
+    id: "none",
+    name: "No Theme",
+    description: "Let Veo decide the visual style",
+    prompt: "",
+  },
+];
+
 const DEFAULT_COMPANY_CONTEXT = `Trupeer.ai is an AI-powered platform designed to automate the creation of product documentation and support videos. It transforms raw screen recordings into polished, professional assets—including step-by-step written guides, scripts, and videos featuring AI avatars and synthetic voiceovers. The tool aims to eliminate the manual labor of video editing and technical writing for SaaS product demos and tutorials.
 Value Proposition
 Create studio-quality product videos and documentation in minutes, not days, without cameras, microphones, or editing software. Its core USP is the "record once, publish everywhere" capability, turning a single screen interaction into both a video tutorial with a human-like avatar and a written step-by-step guide simultaneously.
@@ -40,6 +114,8 @@ type ResultPayload = {
 
 export default function Home() {
   const [videoFile, setVideoFile] = useState<File | null>(null);
+  const [selectedProvider, setSelectedProvider] = useState("veo");
+  const [selectedTheme, setSelectedTheme] = useState("modern-minimal");
   const [extraPrompt, setExtraPrompt] = useState("");
   const [companyContext, setCompanyContext] = useState(DEFAULT_COMPANY_CONTEXT);
   const [targetDurationSeconds, setTargetDurationSeconds] = useState<number>(8);
@@ -66,6 +142,8 @@ export default function Home() {
         method: "POST",
         body: buildFormData({
           videoFile,
+          provider: selectedProvider,
+          theme: selectedTheme,
           extraPrompt,
           companyContext,
           targetDurationSeconds,
@@ -115,6 +193,69 @@ export default function Home() {
               className="w-full rounded-xl border border-[var(--ring)] bg-white px-3 py-2 text-sm"
               required
             />
+          </div>
+
+          <div className="space-y-2">
+            <label className="text-sm font-medium">Video Provider</label>
+            <div className="grid grid-cols-2 gap-3">
+              {VIDEO_PROVIDERS.map((provider) => (
+                <button
+                  key={provider.id}
+                  type="button"
+                  onClick={() => setSelectedProvider(provider.id)}
+                  className={`rounded-xl border px-4 py-3 text-left transition-all ${
+                    selectedProvider === provider.id
+                      ? "border-[var(--ink)] bg-[var(--ink)] text-white"
+                      : "border-[var(--ring)] bg-white hover:border-[var(--ink)]"
+                  }`}
+                >
+                  <div className="flex items-center gap-2">
+                    <span className="text-2xl">{provider.icon}</span>
+                    <div>
+                      <div className="font-medium">{provider.name}</div>
+                      <div
+                        className={`text-xs ${
+                          selectedProvider === provider.id
+                            ? "text-white/70"
+                            : "text-[var(--muted)]"
+                        }`}
+                      >
+                        {provider.description}
+                      </div>
+                    </div>
+                  </div>
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="space-y-2">
+            <label className="text-sm font-medium">Video Theme</label>
+            <div className="grid grid-cols-2 gap-2">
+              {VIDEO_THEMES.map((theme) => (
+                <button
+                  key={theme.id}
+                  type="button"
+                  onClick={() => setSelectedTheme(theme.id)}
+                  className={`rounded-xl border px-3 py-2 text-left text-sm transition-all ${
+                    selectedTheme === theme.id
+                      ? "border-[var(--ink)] bg-[var(--ink)] text-white"
+                      : "border-[var(--ring)] bg-white hover:border-[var(--ink)]"
+                  }`}
+                >
+                  <div className="font-medium">{theme.name}</div>
+                  <div
+                    className={`text-xs ${
+                      selectedTheme === theme.id
+                        ? "text-white/70"
+                        : "text-[var(--muted)]"
+                    }`}
+                  >
+                    {theme.description}
+                  </div>
+                </button>
+              ))}
+            </div>
           </div>
 
           <div className="space-y-2">
@@ -216,6 +357,8 @@ export default function Home() {
 
 type FormPayload = {
   videoFile: File | null;
+  provider: string;
+  theme: string;
   extraPrompt: string;
   companyContext: string;
   targetDurationSeconds: number;
@@ -225,6 +368,14 @@ function buildFormData(payload: FormPayload) {
   const formData = new FormData();
   if (payload.videoFile) {
     formData.append("video", payload.videoFile);
+  }
+  // Add provider
+  formData.append("provider", payload.provider);
+  // Get theme prompt
+  const themeConfig = VIDEO_THEMES.find((t) => t.id === payload.theme);
+  const themePrompt = themeConfig?.prompt || "";
+  if (themePrompt) {
+    formData.append("themePrompt", themePrompt);
   }
   if (payload.extraPrompt) {
     formData.append("extraPrompt", payload.extraPrompt);

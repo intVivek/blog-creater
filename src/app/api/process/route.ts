@@ -13,8 +13,10 @@ const openai = new OpenAI({
 
 type RequestBody = {
   videoUrl?: string;
+  provider?: string;
   companyContext?: string;
   extraPrompt?: string;
+  themePrompt?: string;
   sampleVideoUrl?: string;
   durationSeconds?: number;
   targetDurationSeconds?: number;
@@ -63,9 +65,11 @@ export async function POST(request: Request) {
       );
     }
 
-    const provider: ProviderName = "veo";
+    const providerInput = payload.provider?.trim() || "veo";
+    const provider: ProviderName = providerInput === "higgsfield" ? "higgsfield" : "veo";
     const companyContext = payload.companyContext?.trim();
     const extraPrompt = payload.extraPrompt?.trim();
+    const themePrompt = payload.themePrompt?.trim();
     const sampleVideoUrl = payload.sampleVideoUrl?.trim();
     const sampleVideoFile = payload.sampleVideoFile;
     const durationSeconds = payload.durationSeconds;
@@ -120,13 +124,13 @@ export async function POST(request: Request) {
         scriptUsed = adaptedScript;
       }
     }
-    console.log("transcript", transcript, transcriptResult, scriptUsed);
 
     const providerResult = await generateVideo(provider, {
       script: scriptUsed,
       transcript,
       companyContext,
       extraPrompt,
+      themePrompt,
       sourceVideoUrl: videoUrl,
       sampleVideoBase64,
       durationSeconds,
@@ -199,8 +203,10 @@ async function parseMultipart(request: Request) {
 
   return {
     videoUrl: asString(formData.get("videoUrl")),
+    provider: asString(formData.get("provider")),
     companyContext: asString(formData.get("companyContext")),
     extraPrompt: asString(formData.get("extraPrompt")),
+    themePrompt: asString(formData.get("themePrompt")),
     sampleVideoUrl: asString(formData.get("sampleVideoUrl")),
     durationSeconds: asNumber(formData.get("durationSeconds")),
     targetDurationSeconds: asNumber(formData.get("targetDurationSeconds")),
